@@ -6,6 +6,9 @@ The maths lives in functions.py (derivatives, critical points, tangent plane) an
 optimizers.py (GD, Momentum, Adam). The pictures live in plots.py. This file only
 builds the page: sidebar, six tabs, inputs, and the live math panel.
 """
+import base64
+import sys
+
 import numpy as np
 import pandas as pd
 import sympy as sp
@@ -255,8 +258,16 @@ def tab_race():
     if ok:
         best = min(ok, key=lambda r: r.losses[-1])
         st.success(f"🏆 Lowest final loss: **{best.method}** with f = {fmt(best.losses[-1])}")
-    st.download_button("Download race results (CSV)", table.to_csv(index=False),
-                       file_name="optimizer-race.csv", mime="text/csv", key=f"racecsv{key}")
+    csv = table.to_csv(index=False)
+    if sys.platform == "emscripten":  # browser version: no server for st.download_button to fetch from
+        data = base64.b64encode(csv.encode()).decode()
+        st.iframe(f'<a download="optimizer-race.csv" href="data:text/csv;base64,{data}" '
+                  'style="display:inline-block;padding:8px 12px;border:1px solid #33406b;border-radius:8px;'
+                  'color:#dbe4ff;background:#111833;font:14px sans-serif;text-decoration:none">'
+                  'Download race results (CSV)</a>', height=56)
+    else:
+        st.download_button("Download race results (CSV)", csv,
+                           file_name="optimizer-race.csv", mime="text/csv", key=f"racecsv{key}")
     st.caption("Compare final loss and number of steps together. Different learning rates and optimizer settings affect fairness; no method is universally fastest.")
     st.caption("GD: x ← x − lr·∇f.  Momentum: v ← βv + ∇f, x ← x − lr·v.  "
                    "Adam: scales each step by a running average of past gradients and squared gradients.")

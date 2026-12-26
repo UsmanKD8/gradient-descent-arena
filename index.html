@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Gradient Descent Arena</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css" />
-    <style>body { margin: 0; background: #0b1020; }</style>
+    <style>body { margin: 0; background: #0b1020; }
+      #loading { position: fixed; z-index: 1000000; left: 50%; bottom: 40px; transform: translateX(-50%); width: max-content; max-width: 85vw;
+        padding: 12px 18px; border: 1px solid #22d3ee; border-radius: 10px; background: #111833; color: #dbe4ff; font: 15px sans-serif; text-align: center; }
+    </style>
   </head>
   <body>
     <noscript>This app needs JavaScript.</noscript>
     <div id="root"></div>
+    <div id="loading" role="status">⛰️ Loading Python in your browser. This can take 1-2 minutes, please keep this page open.</div>
     <!-- Runs the same app.py inside the browser (Streamlit on WebAssembly), so static hosting is enough. -->
     <script type="module">
       import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js";
@@ -31,6 +35,13 @@
         },
         document.getElementById("root")
       );
+      // Hide the note once the app has drawn its tabs (or shown an error).
+      const timer = setInterval(() => {
+        if (document.querySelector('[role="tab"], [data-testid="stException"]')) {
+          document.getElementById("loading").remove();
+          clearInterval(timer);
+        }
+      }, 300);
     </script>
   </body>
 </html>
