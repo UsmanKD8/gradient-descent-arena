@@ -1,0 +1,10 @@
+# Custom dark theme for the whole app (colours match plots.py).
+[theme]
+base = "dark"
+primaryColor = "#22d3ee"
+backgroundColor = "#0b1020"
+secondaryBackgroundColor = "#111833"
+textColor = "#dbe4ff"
+
+[browser]
+gatherUsageStats = false
